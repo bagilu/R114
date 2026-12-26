@@ -21,13 +21,7 @@
       --ink: #2a1d17;
       --ink-muted: #655246;
     }
-
-    * {
-      box-sizing: border-box;
-      margin: 0;
-      padding: 0;
-    }
-
+    * { box-sizing: border-box; margin: 0; padding: 0; }
     body {
       font-family: "Noto Serif TC", "Cormorant Garamond", Georgia, serif;
       background-color: var(--mahogany-deep);
@@ -37,16 +31,8 @@
       background-image:
         radial-gradient(circle at 20% 10%, rgba(201, 161, 90, 0.08), transparent 45%),
         radial-gradient(circle at 80% 90%, rgba(110, 28, 35, 0.18), transparent 50%),
-        repeating-linear-gradient(
-          45deg,
-          rgba(255, 255, 255, 0.012) 0px,
-          rgba(255, 255, 255, 0.012) 1px,
-          transparent 1px,
-          transparent 14px
-        );
+        repeating-linear-gradient(45deg, rgba(255,255,255,0.012) 0px, rgba(255,255,255,0.012) 1px, transparent 1px, transparent 14px);
     }
-
-    /* 外框金邊裝飾（明治洋館風格） */
     .page-frame {
       max-width: 1120px;
       margin: 28px auto;
@@ -55,138 +41,20 @@
       background: linear-gradient(180deg, rgba(36, 19, 14, 0.94), rgba(28, 14, 10, 0.98));
       box-shadow: 0 24px 70px rgba(0, 0, 0, 0.65);
     }
-
-    .page-inner {
-      border: 2px double var(--gold);
-      padding: 28px 36px 36px;
-      position: relative;
-    }
-
-    /* 四角菱形飾花 */
-    .corner {
-      position: absolute;
-      width: 14px;
-      height: 14px;
-      border: 1px solid var(--gold-light);
-      background: var(--crimson);
-      transform: rotate(45deg);
-      z-index: 3;
-    }
-    .corner.tl { top: -8px; left: -8px; }
-    .corner.tr { top: -8px; right: -8px; }
-    .corner.bl { bottom: -8px; left: -8px; }
-    .corner.br { bottom: -8px; right: -8px; }
-
-    /* 頁首標題區（嵌入明治洋館插畫背景橫幅） */
-    .hero-banner {
-      position: relative;
-      text-align: center;
-      padding: 72px 28px 60px;
-      margin-bottom: 38px;
-      border: 1px solid var(--gold);
-      outline: 1px solid rgba(201, 161, 90, 0.45);
-      outline-offset: -8px;
-      background-image:
-        linear-gradient(
-          180deg,
-          rgba(26, 13, 9, 0.62) 0%,
-          rgba(36, 19, 14, 0.72) 55%,
-          rgba(26, 13, 9, 0.88) 100%
-        ),
-        url("./images/meiji_salon_banner.png");
-      background-size: cover;
-      background-position: center;
-      box-shadow: 0 14px 36px rgba(0, 0, 0, 0.55);
-      overflow: hidden;
-    }
-
-    .hero-banner::after {
-      content: "";
-      position: absolute;
-      inset: 0;
-      box-shadow: inset 0 0 60px rgba(0, 0, 0, 0.65);
-      pointer-events: none;
-    }
-
-    .hero-content {
-      position: relative;
-      z-index: 2;
-    }
-
-    .salon-eyebrow {
-      font-family: "Cinzel", serif;
-      font-size: 0.78rem;
-      letter-spacing: 0.34em;
-      color: var(--gold-light);
-      text-transform: uppercase;
-      margin-bottom: 10px;
-      text-shadow: 0 2px 6px rgba(0, 0, 0, 0.85);
-    }
-
-    h1 {
-      font-size: clamp(2.1rem, 4.5vw, 3.2rem);
-      font-weight: 700;
-      letter-spacing: 0.16em;
-      color: var(--ivory);
-      text-shadow: 0 3px 14px rgba(0, 0, 0, 0.9);
-      margin-bottom: 6px;
-    }
-
-    .en-main-title {
-      font-family: "Cinzel", serif;
-      font-size: clamp(0.95rem, 1.8vw, 1.25rem);
-      letter-spacing: 0.24em;
-      color: var(--gold-light);
-      margin-bottom: 16px;
-      text-shadow: 0 2px 10px rgba(0, 0, 0, 0.9);
-    }
-
-    .divider-ornament {
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      gap: 14px;
-      margin: 14px auto 18px;
-      max-width: 340px;
-    }
-    .divider-ornament::before,
-    .divider-ornament::after {
-      content: "";
-      flex: 1;
-      height: 1px;
-      background: linear-gradient(90deg, transparent, var(--gold-light), transparent);
-    }
-    .divider-diamond {
-      width: 8px;
-      height: 8px;
-      background: var(--gold-light);
-      transform: rotate(45deg);
-    }
-
-    .header-desc {
-      max-width: 680px;
-      margin: 0 auto;
-      font-size: 0.98rem;
-      color: #f3ead7;
-      text-shadow: 0 2px 8px rgba(0, 0, 0, 0.9);
-    }
-    .header-desc .en-sub {
-      display: block;
-      font-family: "Cormorant Garamond", serif;
-      font-style: italic;
-      font-size: 1.05rem;
-      color: #e4d2b0;
-      margin-top: 6px;
-    }
-
-    /* 書庫卡片網格 */
-    .catalog-grid {
-      display: grid;
-      grid-template-columns: repeat(auto-fit, minmax(310px, 1fr));
-      gap: 28px;
-      margin-bottom: 42px;
-    }
-
+    .page-inner { border: 2px double var(--gold); padding: 44px 36px 36px; position: relative; }
+    .corner { position: absolute; width: 14px; height: 14px; border: 1px solid var(--gold-light); background: var(--crimson); transform: rotate(45deg); }
+    .corner.tl { top: -8px; left: -8px; } .corner.tr { top: -8px; right: -8px; }
+    .corner.bl { bottom: -8px; left: -8px; } .corner.br { bottom: -8px; right: -8px; }
+    header { text-align: center; padding-bottom: 30px; border-bottom: 1px solid var(--gold-dim); margin-bottom: 36px; }
+    .salon-eyebrow { font-family: "Cinzel", serif; font-size: 0.78rem; letter-spacing: 0.34em; color: var(--gold-light); text-transform: uppercase; margin-bottom: 10px; }
+    h1 { font-size: clamp(2rem, 4.2vw, 3rem); font-weight: 700; letter-spacing: 0.16em; color: var(--ivory); margin-bottom: 6px; }
+    .en-main-title { font-family: "Cinzel", serif; font-size: clamp(0.95rem, 1.8vw, 1.2rem); letter-spacing: 0.22em; color: var(--gold); margin-bottom: 18px; }
+    .divider-ornament { display: flex; align-items: center; justify-content: center; gap: 14px; margin: 14px auto 20px; max-width: 340px; }
+    .divider-ornament::before, .divider-ornament::after { content: ""; flex: 1; height: 1px; background: linear-gradient(90deg, transparent, var(--gold), transparent); }
+    .divider-diamond { width: 8px; height: 8px; background: var(--gold-light); transform: rotate(45deg); }
+    .header-desc { max-width: 680px; margin: 0 auto; font-size: 0.96rem; color: #dfd4be; }
+    .header-desc .en-sub { display: block; font-family: "Cormorant Garamond", serif; font-style: italic; font-size: 1rem; color: #c9b99c; margin-top: 6px; }
+    .catalog-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); gap: 28px; margin-bottom: 42px; }
     .book-card {
       background: linear-gradient(160deg, var(--ivory) 0%, var(--parchment) 100%);
       color: var(--ink);
@@ -198,217 +66,79 @@
       flex-direction: column;
       justify-content: space-between;
       text-decoration: none;
-      position: relative;
       transition: transform 0.28s ease, box-shadow 0.28s ease, border-color 0.28s ease;
       box-shadow: 0 12px 28px rgba(0, 0, 0, 0.42);
     }
-
-    .book-card:hover {
-      transform: translateY(-5px);
-      border-color: var(--gold-light);
-      box-shadow: 0 18px 38px rgba(0, 0, 0, 0.6), 0 0 0 1px var(--gold-light);
-    }
-
-    .book-no {
-      font-family: "Cinzel", serif;
-      font-size: 0.78rem;
-      font-weight: 700;
-      letter-spacing: 0.2em;
-      color: var(--crimson);
-      display: inline-flex;
-      align-items: center;
-      gap: 8px;
-      margin-bottom: 10px;
-    }
-    .book-no::after {
-      content: "";
-      width: 28px;
-      height: 1px;
-      background: var(--crimson);
-      opacity: 0.6;
-    }
-
-    .book-title {
-      font-size: 1.55rem;
-      font-weight: 700;
-      color: var(--mahogany-deep);
-      margin-bottom: 4px;
-      letter-spacing: 0.04em;
-    }
-
-    .book-title-en {
-      font-family: "Cormorant Garamond", serif;
-      font-style: italic;
-      font-size: 1.08rem;
-      color: var(--crimson);
-      margin-bottom: 12px;
-    }
-
-    .book-author {
-      font-size: 0.88rem;
-      color: var(--ink-muted);
-      padding-bottom: 12px;
-      border-bottom: 1px solid rgba(101, 82, 70, 0.25);
-      margin-bottom: 14px;
-    }
-
-    .book-summary {
-      font-size: 0.92rem;
-      color: var(--ink);
-      margin-bottom: 8px;
-    }
-
-    .book-summary-en {
-      font-family: "Cormorant Garamond", serif;
-      font-style: italic;
-      font-size: 0.94rem;
-      color: var(--ink-muted);
-      line-height: 1.5;
-      margin-bottom: 20px;
-    }
-
-    .card-footer {
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      padding-top: 12px;
-      border-top: 1px solid rgba(101, 82, 70, 0.2);
-    }
-
-    .unit-tag {
-      font-size: 0.8rem;
-      color: var(--ink-muted);
-      letter-spacing: 0.05em;
-    }
-
-    .enter-btn {
-      font-family: "Cinzel", "Noto Serif TC", serif;
-      font-size: 0.82rem;
-      font-weight: 700;
-      letter-spacing: 0.1em;
-      color: var(--ivory);
-      background: linear-gradient(180deg, var(--crimson), var(--crimson-dark));
-      border: 1px solid var(--gold);
-      padding: 6px 14px;
-      transition: background 0.25s ease;
-    }
-
-    .book-card:hover .enter-btn {
-      background: linear-gradient(180deg, #83222b, var(--crimson));
-    }
-
-    /* 頁尾與版權聲明 */
-    footer {
-      border-top: 1px solid var(--gold-dim);
-      padding-top: 24px;
-      text-align: center;
-      color: #c9b99c;
-      font-size: 0.85rem;
-    }
-
-    .disclaimer-box {
-      max-width: 760px;
-      margin: 0 auto 14px;
-      padding: 12px 18px;
-      border: 1px solid rgba(201, 161, 90, 0.3);
-      background: rgba(0, 0, 0, 0.22);
-      font-size: 0.82rem;
-      color: #d8c8ab;
-    }
-
-    .disclaimer-box .en-sub {
-      display: block;
-      font-family: "Cormorant Garamond", serif;
-      font-style: italic;
-      font-size: 0.9rem;
-      color: #b8a586;
-      margin-top: 4px;
-    }
-
-    .copyright {
-      font-family: "Cinzel", serif;
-      font-size: 0.72rem;
-      letter-spacing: 0.2em;
-      color: var(--gold);
-    }
-
-    @media (max-width: 640px) {
-      .page-frame {
-        margin: 12px;
-        padding: 6px;
-      }
-      .page-inner {
-        padding: 18px 16px 24px;
-      }
-      .hero-banner {
-        padding: 52px 18px 42px;
-      }
-    }
+    .book-card:hover { transform: translateY(-5px); border-color: var(--gold-light); box-shadow: 0 18px 38px rgba(0,0,0,0.6); }
+    .book-no { font-family: "Cinzel", serif; font-size: 0.78rem; font-weight: 700; letter-spacing: 0.2em; color: var(--crimson); display: inline-flex; align-items: center; gap: 8px; margin-bottom: 10px; }
+    .book-no::after { content: ""; width: 28px; height: 1px; background: var(--crimson); opacity: 0.6; }
+    .book-title { font-size: 1.55rem; font-weight: 700; color: var(--mahogany-deep); margin-bottom: 4px; }
+    .book-title-en { font-family: "Cormorant Garamond", serif; font-style: italic; font-size: 1.08rem; color: var(--crimson); margin-bottom: 12px; }
+    .book-author { font-size: 0.88rem; color: var(--ink-muted); padding-bottom: 12px; border-bottom: 1px solid rgba(101,82,70,0.25); margin-bottom: 14px; }
+    .book-summary { font-size: 0.92rem; color: var(--ink); margin-bottom: 8px; }
+    .book-summary-en { font-family: "Cormorant Garamond", serif; font-style: italic; font-size: 0.94rem; color: var(--ink-muted); line-height: 1.5; margin-bottom: 20px; }
+    .card-footer { display: flex; align-items: center; justify-content: space-between; padding-top: 12px; border-top: 1px solid rgba(101,82,70,0.2); }
+    .unit-tag { font-size: 0.8rem; color: var(--ink-muted); }
+    .enter-btn { font-family: "Cinzel", "Noto Serif TC", serif; font-size: 0.82rem; font-weight: 700; letter-spacing: 0.1em; color: var(--ivory); background: linear-gradient(180deg, var(--crimson), var(--crimson-dark)); border: 1px solid var(--gold); padding: 6px 14px; }
+    footer { border-top: 1px solid var(--gold-dim); padding-top: 24px; text-align: center; color: #c9b99c; font-size: 0.85rem; }
+    .disclaimer-box { max-width: 760px; margin: 0 auto 14px; padding: 12px 18px; border: 1px solid rgba(201,161,90,0.3); background: rgba(0,0,0,0.22); font-size: 0.82rem; color: #d8c8ab; }
+    .disclaimer-box .en-sub { display: block; font-family: "Cormorant Garamond", serif; font-style: italic; font-size: 0.9rem; color: #b8a586; margin-top: 4px; }
+    .copyright { font-family: "Cinzel", serif; font-size: 0.72rem; letter-spacing: 0.2em; color: var(--gold); }
+    @media (max-width: 640px) { .page-frame { margin: 12px; padding: 6px; } .page-inner { padding: 28px 18px 24px; } }
   </style>
 </head>
 <body>
   <div class="page-frame">
     <div class="page-inner">
-      <span class="corner tl"></span>
-      <span class="corner tr"></span>
-      <span class="corner bl"></span>
-      <span class="corner br"></span>
-
-      <header class="hero-banner">
-        <div class="hero-content">
-          <div class="salon-eyebrow">R114 Literature Archive · Meiji Western Salon Edition</div>
-          <h1>世界名著導讀</h1>
-          <div class="en-main-title">World Literature Companions</div>
-          <div class="divider-ornament"><span class="divider-diamond"></span></div>
-          <p class="header-desc">
-            典藏跨越國界與時代的文學導讀、歷史脈絡與連貫視覺插畫。
-            <span class="en-sub">A curated salon of bilingual reading companions, historical contexts, and illustrated narratives.</span>
-          </p>
-        </div>
+      <span class="corner tl"></span><span class="corner tr"></span>
+      <span class="corner bl"></span><span class="corner br"></span>
+      <header>
+        <div class="salon-eyebrow">R114 Literature Archive · Meiji Western Salon Edition</div>
+        <h1>世界名著導讀</h1>
+        <div class="en-main-title">World Literature Companions</div>
+        <div class="divider-ornament"><span class="divider-diamond"></span></div>
+        <p class="header-desc">
+          典藏跨越國界與時代的文學導讀、歷史脈絡與連貫視覺插畫。
+          <span class="en-sub">A curated salon of bilingual reading companions, historical contexts, and illustrated narratives.</span>
+        </p>
       </header>
-
       <main class="catalog-grid">
-        <!-- 1001 偷書賊 -->
         <a class="book-card" href="./1001/index.html">
           <div>
             <div class="book-no">NO. 1001</div>
             <h2 class="book-title">偷書賊</h2>
             <div class="book-title-en">The Book Thief</div>
             <div class="book-author">馬格斯·朱薩克 Markus Zusak</div>
-            <p class="book-summary">
-              透過死神的敘事視角與顏色隱喻，凝視二戰德國小鎮天堂街裡，文字如何成為黑暗時代中抵抗遺忘與暴力的微光。
-            </p>
-            <p class="book-summary-en">
-              Narrated by Death through color and memory, tracing how words offer quiet resistance in a small WWII German town.
-            </p>
+            <p class="book-summary">透過死神的敘事視角與顏色隱喻，凝視二戰德國小鎮天堂街裡，文字如何成為黑暗時代中抵抗遺忘與暴力的微光。</p>
+            <p class="book-summary-en">Narrated by Death through color and memory, tracing how words offer quiet resistance in a small WWII German town.</p>
           </div>
-          <div class="card-footer">
-            <span class="unit-tag">14 單元＋3 補充</span>
-            <span class="enter-btn">進入閱讀 →</span>
-          </div>
+          <div class="card-footer"><span class="unit-tag">14 單元＋3 補充</span><span class="enter-btn">進入閱讀 →</span></div>
         </a>
 
-        <!-- 1002 失去的藝術 -->
         <a class="book-card" href="./1002/index.html">
           <div>
             <div class="book-no">NO. 1002</div>
             <h2 class="book-title">失去的藝術</h2>
             <div class="book-title-en">The Art of Losing (L'Art de perdre)</div>
             <div class="book-author">艾莉絲·澤尼特 Alice Zeniter</div>
-            <p class="book-summary">
-              橫跨阿爾及利亞獨立戰爭與當代巴黎的三代家族史詩，剖析「哈基人」在國家背叛與雙重放逐下的沉默與記憶歸還。
-            </p>
-            <p class="book-summary-en">
-              A three-generation saga of the Harkis spanning Kabylie, 1962 exile, French internment camps, and contemporary Paris.
-            </p>
+            <p class="book-summary">橫跨阿爾及利亞獨立戰爭與當代巴黎的三代家族史詩，剖析「哈基人」在國家背叛與雙重放逐下的沉默與記憶歸還。</p>
+            <p class="book-summary-en">A three-generation saga of the Harkis spanning Kabylie, 1962 exile, French internment camps, and contemporary Paris.</p>
           </div>
-          <div class="card-footer">
-            <span class="unit-tag">10 單元＋東亞對照</span>
-            <span class="enter-btn">進入閱讀 →</span>
+          <div class="card-footer"><span class="unit-tag">10 單元＋東亞對照</span><span class="enter-btn">進入閱讀 →</span></div>
+        </a>
+
+        <a class="book-card" href="./1003/index.html">
+          <div>
+            <div class="book-no">NO. 1003</div>
+            <h2 class="book-title">滿星疊的故事</h2>
+            <div class="book-title-en">Stories of Hin Taek / Ban Thoet Thai</div>
+            <div class="book-author">曾燄 Zeng Yan</div>
+            <p class="book-summary">從親歷者與華文教師視角書寫泰北孤軍後裔在紅土山谷中的日常、竹屋華校ㄅㄆㄇㄈ與地緣政治夾縫下的堅韌生存。</p>
+            <p class="book-summary-en">A first-hand chronicle of the KMT "Lost Army" descendants in Northern Thailand—red earth, bamboo schools, and geopolitics.</p>
           </div>
+          <div class="card-footer"><span class="unit-tag">10 單元中英對照</span><span class="enter-btn">進入閱讀 →</span></div>
         </a>
       </main>
-
       <footer>
         <div class="disclaimer-box">
           聲明：本網站內容僅為簡易導讀與文學賞析，欲閱讀完整故事與原文藝術，請購買正版授權書籍。

@@ -1,0 +1,171 @@
+/* R114 1003《滿星疊的故事》 - 泰北紅土水彩與舊地圖拼貼風樣式 (SOP V1.02) */
+:root {
+  --bg-parchment: #f4efe6;
+  --bg-paper-light: #faf7f2;
+  --bg-sidebar: #221d1a;
+  --bg-sidebar-hover: #352c27;
+  --text-main: #2b2420;
+  --text-muted: #5c5047;
+  --text-sidebar: #ebe3d6;
+  --accent-red-earth: #9e4731;
+  --accent-jungle: #3e5b4f;
+  --accent-gold: #b08a4c;
+  --border-subtle: #d8cfc0;
+  --shadow-soft: 0 6px 24px rgba(31, 24, 20, 0.08);
+  --font-serif: "Noto Serif TC", "Georgia", "PMingLiU", serif;
+  --font-sans: "Noto Sans TC", "PingFang TC", "Microsoft JhengHei", sans-serif;
+}
+
+* { box-sizing: border-box; margin: 0; padding: 0; }
+html { scroll-behavior: smooth; }
+body {
+  font-family: var(--font-sans);
+  background-color: var(--bg-parchment);
+  color: var(--text-main);
+  line-height: 1.8;
+  display: flex;
+  min-height: 100vh;
+}
+
+/* 側邊欄與輕量捲軸 */
+.sidebar {
+  width: 280px;
+  background-color: var(--bg-sidebar);
+  color: var(--text-sidebar);
+  position: fixed;
+  top: 0; left: 0; bottom: 0;
+  display: flex;
+  flex-direction: column;
+  z-index: 100;
+  box-shadow: 2px 0 12px rgba(0, 0, 0, 0.2);
+  transition: transform 0.3s ease;
+}
+.sidebar-header { padding: 24px 20px 14px; border-bottom: 1px solid rgba(255, 255, 255, 0.1); }
+.sidebar-header h1 { font-family: var(--font-serif); font-size: 1.4rem; letter-spacing: 2px; color: #fff; margin-bottom: 4px; }
+.sidebar-header .subtitle { font-size: 0.82rem; color: #c5b9a8; }
+
+.back-to-catalog-wrap { padding: 12px 20px 8px; border-bottom: 1px solid rgba(255, 255, 255, 0.08); }
+.back-to-catalog-btn {
+  display: inline-flex; align-items: center; gap: 6px; width: 100%; padding: 8px 12px;
+  background-color: rgba(176, 138, 76, 0.16); border: 1px solid rgba(176, 138, 76, 0.45);
+  border-radius: 5px; color: #f0d7a7; text-decoration: none; font-size: 0.84rem; font-weight: 600;
+  transition: all 0.2s ease;
+}
+.back-to-catalog-btn:hover { background-color: var(--accent-gold); color: #1f1b18; }
+
+.toc-nav { flex: 1; overflow-y: auto; padding: 10px 0; scrollbar-width: thin; scrollbar-color: rgba(232,225,213,0.2) transparent; }
+.toc-nav::-webkit-scrollbar { width: 5px; }
+.toc-nav::-webkit-scrollbar-track { background: transparent; }
+.toc-nav::-webkit-scrollbar-thumb { background: rgba(232,225,213,0.2); border-radius: 3px; }
+.toc-nav ul { list-style: none; }
+.toc-link {
+  display: block; padding: 9px 20px; color: var(--text-sidebar); text-decoration: none;
+  font-size: 0.88rem; border-left: 3px solid transparent; transition: all 0.2s ease;
+}
+.toc-link:hover, .toc-link.active { background-color: var(--bg-sidebar-hover); color: #fff; }
+.toc-link.active { border-left-color: var(--accent-red-earth); font-weight: 600; }
+.toc-en { display: block; font-size: 0.72rem; color: #a89c8d; font-weight: 400; margin-top: 1px; }
+
+.sidebar-disclaimer { padding: 12px 18px; font-size: 0.74rem; line-height: 1.5; color: #a89f92; border-top: 1px solid rgba(255,255,255,0.08); }
+
+/* 手機版頂部列 */
+.mobile-header {
+  display: none; position: fixed; top: 0; left: 0; right: 0; height: 56px;
+  background-color: var(--bg-sidebar); color: #fff; align-items: center;
+  justify-content: space-between; padding: 0 16px; z-index: 90;
+}
+.mobile-actions { display: flex; align-items: center; }
+.mobile-catalog-link { color: #f0d7a7; text-decoration: none; font-size: 0.82rem; border: 1px solid rgba(240,215,167,0.4); padding: 4px 10px; border-radius: 4px; margin-right: 8px; }
+.menu-btn { background: none; border: 1px solid rgba(255,255,255,0.3); color: #fff; padding: 6px 12px; border-radius: 4px; font-size: 0.88rem; cursor: pointer; }
+.overlay { display: none; position: fixed; inset: 0; background: rgba(0,0,0,0.5); z-index: 95; }
+
+/* 主內容區 */
+.main-content { margin-left: 280px; flex: 1; padding: 40px 48px 80px; max-width: 1080px; }
+.hero-card {
+  background: linear-gradient(135deg, #2d201a 0%, #2c3e35 100%);
+  color: #f7f3eb; padding: 44px 40px; border-radius: 8px; margin-bottom: 44px;
+  box-shadow: var(--shadow-soft); border-bottom: 4px solid var(--accent-gold);
+}
+.hero-tag { display: inline-block; font-size: 0.78rem; letter-spacing: 2px; color: #e6cb95; border: 1px solid rgba(230,203,149,0.4); padding: 4px 12px; border-radius: 20px; margin-bottom: 14px; }
+.hero-card h2 { font-family: var(--font-serif); font-size: 2.1rem; margin-bottom: 10px; }
+.hero-en-desc { display: block; margin-top: 8px; font-size: 0.92rem; color: #d8cfc0; font-style: italic; }
+
+/* 章節卡片 */
+.chapter-section {
+  background-color: var(--bg-paper-light); border: 1px solid var(--border-subtle);
+  border-radius: 8px; padding: 36px 40px; margin-bottom: 44px;
+  box-shadow: var(--shadow-soft); scroll-margin-top: 28px;
+}
+.chapter-header { border-bottom: 2px solid var(--border-subtle); padding-bottom: 16px; margin-bottom: 24px; }
+.chapter-badge { display: inline-block; background-color: var(--accent-red-earth); color: #fff; font-size: 0.78rem; font-weight: 600; letter-spacing: 1px; padding: 3px 10px; border-radius: 3px; margin-bottom: 8px; }
+.chapter-header h2 { font-family: var(--font-serif); font-size: 1.6rem; color: var(--text-main); }
+.en-title { display: block; font-size: 0.62em; font-weight: 400; color: #6b6258; margin-top: 4px; font-family: "Georgia", serif; font-style: italic; }
+.hero-card .en-title { color: #e2d8c8; font-size: 0.56em; }
+
+/* 直式插圖最佳化：限制 max-height: 75vh 並置中 */
+.illustration-box { margin: 0 0 28px; text-align: center; }
+.illustration-box img {
+  max-width: 100%;
+  width: auto;
+  max-height: 75vh;
+  height: auto;
+  margin: 0 auto;
+  display: block;
+  border-radius: 6px;
+  border: 1px solid var(--border-subtle);
+  box-shadow: 0 4px 16px rgba(0, 0, 0, 0.12);
+  cursor: zoom-in;
+  transition: transform 0.2s ease;
+}
+.illustration-box img:hover { transform: scale(1.01); }
+.illustration-box figcaption { font-size: 0.88rem; color: var(--text-muted); margin-top: 10px; font-style: italic; }
+
+/* 內文排版與中英對照 */
+.chapter-body h3 {
+  font-family: var(--font-serif); font-size: 1.18rem; color: var(--accent-jungle);
+  margin: 24px 0 10px; padding-left: 10px; border-left: 3px solid var(--accent-jungle);
+}
+.chapter-body p { margin-bottom: 12px; text-align: justify; }
+.chapter-body ul { margin: 8px 0 16px 24px; }
+.chapter-body li { margin-bottom: 6px; }
+.en-sub {
+  display: block; font-size: 0.9em; color: #5f554b; line-height: 1.65;
+  margin-top: 8px; margin-bottom: 16px; padding-left: 12px;
+  border-left: 2px solid var(--accent-gold); font-style: italic;
+}
+
+.geo-box {
+  background-color: #f6efe4;
+  border-left: 4px solid var(--accent-red-earth);
+  padding: 16px 20px;
+  border-radius: 0 6px 6px 0;
+  margin-top: 18px;
+}
+
+/* 燈箱 */
+.lightbox { display: none; position: fixed; inset: 0; background: rgba(15,13,11,0.92); z-index: 999; align-items: center; justify-content: center; padding: 24px; flex-direction: column; }
+.lightbox.open { display: flex; }
+.lightbox img { max-width: 95%; max-height: 85vh; border-radius: 4px; }
+.lightbox-caption { color: #e8e1d5; margin-top: 14px; font-size: 0.95rem; text-align: center; }
+.lightbox-close { position: absolute; top: 20px; right: 28px; color: #fff; font-size: 2rem; background: none; border: none; cursor: pointer; }
+
+/* 回到頂部 & 頁尾 */
+.back-to-top {
+  position: fixed; bottom: 24px; right: 24px; background-color: var(--bg-sidebar); color: #fff;
+  border: none; width: 44px; height: 44px; border-radius: 50%; font-size: 1.2rem; cursor: pointer;
+  opacity: 0; pointer-events: none; transition: opacity 0.25s ease;
+}
+.back-to-top.show { opacity: 1; pointer-events: auto; }
+.site-footer { text-align: center; color: var(--text-muted); font-size: 0.88rem; padding: 24px 0 12px; border-top: 1px solid var(--border-subtle); }
+.footer-catalog-link { display: inline-block; margin-top: 10px; color: var(--accent-red-earth); text-decoration: none; font-weight: 600; }
+.copyright-note { margin-top: 12px; padding: 12px 16px; background-color: #faf7f2; border: 1px solid var(--border-subtle); border-radius: 6px; font-size: 0.84rem; }
+
+@media (max-width: 900px) {
+  .mobile-header { display: flex; }
+  .sidebar { transform: translateX(-100%); }
+  .sidebar.open { transform: translateX(0); }
+  .overlay.open { display: block; }
+  .main-content { margin-left: 0; padding: 76px 18px 60px; }
+  .chapter-section { padding: 24px 20px; }
+  .hero-card { padding: 32px 24px; }
+}
