@@ -3,20 +3,23 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>世界名著導讀 — R114 總目錄</title>
+  <title>世界名著導讀｜World Literature Companions</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@500;700&family=Cormorant+Garamond:ital,wght@0,500;0,600;1,400&family=Noto+Serif+TC:wght@400;600;700&display=swap" rel="stylesheet" />
   <style>
     :root {
-      --bg-parchment: #f4efe6;
-      --bg-card: #faf7f2;
-      --bg-header: #22201d;
-      --text-main: #2b2723;
-      --text-muted: #5c544b;
-      --accent-gold: #b08a4c;
-      --accent-olive: #566341;
-      --border-subtle: #d8cfc0;
-      --shadow-soft: 0 6px 24px rgba(31, 29, 26, 0.08);
-      --font-serif: "Noto Serif TC", "Georgia", "PMingLiU", serif;
-      --font-sans: "Noto Sans TC", "PingFang TC", "Microsoft JhengHei", sans-serif;
+      --mahogany-deep: #24130e;
+      --mahogany: #3b1e16;
+      --crimson: #6e1c23;
+      --crimson-dark: #4c1116;
+      --gold: #c9a15a;
+      --gold-light: #e7cb8f;
+      --gold-dim: rgba(201, 161, 90, 0.38);
+      --ivory: #f5efe0;
+      --parchment: #ede2c9;
+      --ink: #2a1d17;
+      --ink-muted: #655246;
     }
 
     * {
@@ -26,182 +29,394 @@
     }
 
     body {
-      font-family: var(--font-sans);
-      background-color: var(--bg-parchment);
-      color: var(--text-main);
-      line-height: 1.75;
+      font-family: "Noto Serif TC", "Cormorant Garamond", Georgia, serif;
+      background-color: var(--mahogany-deep);
+      color: var(--ivory);
       min-height: 100vh;
-      display: flex;
-      flex-direction: column;
+      line-height: 1.75;
+      background-image:
+        radial-gradient(circle at 20% 10%, rgba(201, 161, 90, 0.08), transparent 45%),
+        radial-gradient(circle at 80% 90%, rgba(110, 28, 35, 0.18), transparent 50%),
+        repeating-linear-gradient(
+          45deg,
+          rgba(255, 255, 255, 0.012) 0px,
+          rgba(255, 255, 255, 0.012) 1px,
+          transparent 1px,
+          transparent 14px
+        );
     }
 
-    .site-header {
-      background: linear-gradient(135deg, #22201d 0%, #303a3e 100%);
-      color: #f7f3eb;
-      padding: 56px 24px 48px;
+    /* 外框金邊裝飾（明治洋館風格） */
+    .page-frame {
+      max-width: 1120px;
+      margin: 28px auto;
+      padding: 10px;
+      border: 1px solid var(--gold);
+      background: linear-gradient(180deg, rgba(36, 19, 14, 0.94), rgba(28, 14, 10, 0.98));
+      box-shadow: 0 24px 70px rgba(0, 0, 0, 0.65);
+    }
+
+    .page-inner {
+      border: 2px double var(--gold);
+      padding: 28px 36px 36px;
+      position: relative;
+    }
+
+    /* 四角菱形飾花 */
+    .corner {
+      position: absolute;
+      width: 14px;
+      height: 14px;
+      border: 1px solid var(--gold-light);
+      background: var(--crimson);
+      transform: rotate(45deg);
+      z-index: 3;
+    }
+    .corner.tl { top: -8px; left: -8px; }
+    .corner.tr { top: -8px; right: -8px; }
+    .corner.bl { bottom: -8px; left: -8px; }
+    .corner.br { bottom: -8px; right: -8px; }
+
+    /* 頁首標題區（嵌入明治洋館插畫背景橫幅） */
+    .hero-banner {
+      position: relative;
       text-align: center;
-      border-bottom: 4px solid var(--accent-gold);
-      box-shadow: 0 4px 16px rgba(0, 0, 0, 0.16);
+      padding: 72px 28px 60px;
+      margin-bottom: 38px;
+      border: 1px solid var(--gold);
+      outline: 1px solid rgba(201, 161, 90, 0.45);
+      outline-offset: -8px;
+      background-image:
+        linear-gradient(
+          180deg,
+          rgba(26, 13, 9, 0.62) 0%,
+          rgba(36, 19, 14, 0.72) 55%,
+          rgba(26, 13, 9, 0.88) 100%
+        ),
+        url("./images/meiji_salon_banner.png");
+      background-size: cover;
+      background-position: center;
+      box-shadow: 0 14px 36px rgba(0, 0, 0, 0.55);
+      overflow: hidden;
     }
 
-    .site-tag {
-      display: inline-block;
-      font-size: 0.8rem;
-      letter-spacing: 2px;
-      color: #e6cb95;
-      border: 1px solid rgba(230, 203, 149, 0.45);
-      padding: 4px 14px;
-      border-radius: 20px;
-      margin-bottom: 14px;
+    .hero-banner::after {
+      content: "";
+      position: absolute;
+      inset: 0;
+      box-shadow: inset 0 0 60px rgba(0, 0, 0, 0.65);
+      pointer-events: none;
     }
 
-    .site-header h1 {
-      font-family: var(--font-serif);
-      font-size: 2.3rem;
-      letter-spacing: 3px;
+    .hero-content {
+      position: relative;
+      z-index: 2;
+    }
+
+    .salon-eyebrow {
+      font-family: "Cinzel", serif;
+      font-size: 0.78rem;
+      letter-spacing: 0.34em;
+      color: var(--gold-light);
+      text-transform: uppercase;
       margin-bottom: 10px;
+      text-shadow: 0 2px 6px rgba(0, 0, 0, 0.85);
     }
 
-    .site-header p {
-      color: #d9d1c5;
-      font-size: 1rem;
+    h1 {
+      font-size: clamp(2.1rem, 4.5vw, 3.2rem);
+      font-weight: 700;
+      letter-spacing: 0.16em;
+      color: var(--ivory);
+      text-shadow: 0 3px 14px rgba(0, 0, 0, 0.9);
+      margin-bottom: 6px;
+    }
+
+    .en-main-title {
+      font-family: "Cinzel", serif;
+      font-size: clamp(0.95rem, 1.8vw, 1.25rem);
+      letter-spacing: 0.24em;
+      color: var(--gold-light);
+      margin-bottom: 16px;
+      text-shadow: 0 2px 10px rgba(0, 0, 0, 0.9);
+    }
+
+    .divider-ornament {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 14px;
+      margin: 14px auto 18px;
+      max-width: 340px;
+    }
+    .divider-ornament::before,
+    .divider-ornament::after {
+      content: "";
+      flex: 1;
+      height: 1px;
+      background: linear-gradient(90deg, transparent, var(--gold-light), transparent);
+    }
+    .divider-diamond {
+      width: 8px;
+      height: 8px;
+      background: var(--gold-light);
+      transform: rotate(45deg);
+    }
+
+    .header-desc {
       max-width: 680px;
       margin: 0 auto;
+      font-size: 0.98rem;
+      color: #f3ead7;
+      text-shadow: 0 2px 8px rgba(0, 0, 0, 0.9);
+    }
+    .header-desc .en-sub {
+      display: block;
+      font-family: "Cormorant Garamond", serif;
+      font-style: italic;
+      font-size: 1.05rem;
+      color: #e4d2b0;
+      margin-top: 6px;
     }
 
-    .container {
-      width: 100%;
-      max-width: 980px;
-      margin: 48px auto;
-      padding: 0 24px;
-      flex: 1;
-    }
-
-    .section-title {
-      font-family: var(--font-serif);
-      font-size: 1.35rem;
-      color: var(--text-main);
-      margin-bottom: 24px;
-      padding-left: 12px;
-      border-left: 4px solid var(--accent-gold);
-    }
-
-    .book-grid {
+    /* 書庫卡片網格 */
+    .catalog-grid {
       display: grid;
-      grid-template-columns: repeat(auto-fill, minmax(300px, 1fr));
-      gap: 24px;
+      grid-template-columns: repeat(auto-fit, minmax(310px, 1fr));
+      gap: 28px;
+      margin-bottom: 42px;
     }
 
     .book-card {
-      background-color: var(--bg-card);
-      border: 1px solid var(--border-subtle);
-      border-radius: 8px;
-      padding: 28px 26px;
-      text-decoration: none;
-      color: inherit;
-      box-shadow: var(--shadow-soft);
+      background: linear-gradient(160deg, var(--ivory) 0%, var(--parchment) 100%);
+      color: var(--ink);
+      border: 1px solid var(--gold);
+      outline: 1px solid rgba(201, 161, 90, 0.45);
+      outline-offset: -6px;
+      padding: 28px 26px 24px;
       display: flex;
       flex-direction: column;
-      transition: transform 0.2s ease, box-shadow 0.2s ease, border-color 0.2s ease;
+      justify-content: space-between;
+      text-decoration: none;
+      position: relative;
+      transition: transform 0.28s ease, box-shadow 0.28s ease, border-color 0.28s ease;
+      box-shadow: 0 12px 28px rgba(0, 0, 0, 0.42);
     }
 
     .book-card:hover {
-      transform: translateY(-4px);
-      box-shadow: 0 10px 28px rgba(31, 29, 26, 0.14);
-      border-color: var(--accent-gold);
+      transform: translateY(-5px);
+      border-color: var(--gold-light);
+      box-shadow: 0 18px 38px rgba(0, 0, 0, 0.6), 0 0 0 1px var(--gold-light);
     }
 
-    .book-id {
-      display: inline-block;
-      align-self: flex-start;
-      background-color: var(--accent-olive);
-      color: #fff;
+    .book-no {
+      font-family: "Cinzel", serif;
       font-size: 0.78rem;
-      font-weight: 600;
-      letter-spacing: 1px;
-      padding: 3px 10px;
-      border-radius: 3px;
-      margin-bottom: 12px;
+      font-weight: 700;
+      letter-spacing: 0.2em;
+      color: var(--crimson);
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      margin-bottom: 10px;
+    }
+    .book-no::after {
+      content: "";
+      width: 28px;
+      height: 1px;
+      background: var(--crimson);
+      opacity: 0.6;
     }
 
     .book-title {
-      font-family: var(--font-serif);
-      font-size: 1.45rem;
-      color: var(--text-main);
+      font-size: 1.55rem;
+      font-weight: 700;
+      color: var(--mahogany-deep);
       margin-bottom: 4px;
+      letter-spacing: 0.04em;
+    }
+
+    .book-title-en {
+      font-family: "Cormorant Garamond", serif;
+      font-style: italic;
+      font-size: 1.08rem;
+      color: var(--crimson);
+      margin-bottom: 12px;
     }
 
     .book-author {
       font-size: 0.88rem;
-      color: var(--text-muted);
+      color: var(--ink-muted);
+      padding-bottom: 12px;
+      border-bottom: 1px solid rgba(101, 82, 70, 0.25);
       margin-bottom: 14px;
     }
 
-    .book-desc {
-      font-size: 0.93rem;
-      color: #463f38;
-      flex: 1;
-      margin-bottom: 18px;
+    .book-summary {
+      font-size: 0.92rem;
+      color: var(--ink);
+      margin-bottom: 8px;
     }
 
-    .book-cta {
-      font-size: 0.9rem;
-      font-weight: 600;
-      color: #7a5c29;
-      display: inline-flex;
+    .book-summary-en {
+      font-family: "Cormorant Garamond", serif;
+      font-style: italic;
+      font-size: 0.94rem;
+      color: var(--ink-muted);
+      line-height: 1.5;
+      margin-bottom: 20px;
+    }
+
+    .card-footer {
+      display: flex;
       align-items: center;
-      gap: 4px;
+      justify-content: space-between;
+      padding-top: 12px;
+      border-top: 1px solid rgba(101, 82, 70, 0.2);
     }
 
-    .site-footer {
+    .unit-tag {
+      font-size: 0.8rem;
+      color: var(--ink-muted);
+      letter-spacing: 0.05em;
+    }
+
+    .enter-btn {
+      font-family: "Cinzel", "Noto Serif TC", serif;
+      font-size: 0.82rem;
+      font-weight: 700;
+      letter-spacing: 0.1em;
+      color: var(--ivory);
+      background: linear-gradient(180deg, var(--crimson), var(--crimson-dark));
+      border: 1px solid var(--gold);
+      padding: 6px 14px;
+      transition: background 0.25s ease;
+    }
+
+    .book-card:hover .enter-btn {
+      background: linear-gradient(180deg, #83222b, var(--crimson));
+    }
+
+    /* 頁尾與版權聲明 */
+    footer {
+      border-top: 1px solid var(--gold-dim);
+      padding-top: 24px;
       text-align: center;
-      color: var(--text-muted);
-      font-size: 0.86rem;
-      padding: 28px 20px 36px;
-      border-top: 1px solid var(--border-subtle);
-      margin-top: 40px;
+      color: #c9b99c;
+      font-size: 0.85rem;
     }
 
-    @media (max-width: 600px) {
-      .site-header h1 {
-        font-size: 1.85rem;
+    .disclaimer-box {
+      max-width: 760px;
+      margin: 0 auto 14px;
+      padding: 12px 18px;
+      border: 1px solid rgba(201, 161, 90, 0.3);
+      background: rgba(0, 0, 0, 0.22);
+      font-size: 0.82rem;
+      color: #d8c8ab;
+    }
+
+    .disclaimer-box .en-sub {
+      display: block;
+      font-family: "Cormorant Garamond", serif;
+      font-style: italic;
+      font-size: 0.9rem;
+      color: #b8a586;
+      margin-top: 4px;
+    }
+
+    .copyright {
+      font-family: "Cinzel", serif;
+      font-size: 0.72rem;
+      letter-spacing: 0.2em;
+      color: var(--gold);
+    }
+
+    @media (max-width: 640px) {
+      .page-frame {
+        margin: 12px;
+        padding: 6px;
       }
-      .container {
-        margin: 32px auto;
+      .page-inner {
+        padding: 18px 16px 24px;
+      }
+      .hero-banner {
+        padding: 52px 18px 42px;
       }
     }
   </style>
 </head>
 <body>
-  <header class="site-header">
-    <span class="site-tag">R114 DIGITAL ARCHIVE</span>
-    <h1>世界名著導讀</h1>
-    <p>以單元導讀、歷史脈絡、地理空間、寫作技法與連貫原創插畫，重新閱讀那些穿越時代與政治夾縫的經典文學。</p>
-  </header>
+  <div class="page-frame">
+    <div class="page-inner">
+      <span class="corner tl"></span>
+      <span class="corner tr"></span>
+      <span class="corner bl"></span>
+      <span class="corner br"></span>
 
-  <main class="container">
-    <h2 class="section-title">書目總覽</h2>
-    <div class="book-grid">
-      <a class="book-card" href="./1001/index.html">
-        <span class="book-id">1001</span>
-        <div class="book-title">偷書賊</div>
-        <div class="book-author">Markus Zusak · 14 單元完整導讀</div>
-        <p class="book-desc">透過「死神」視角凝視二戰德國小鎮的底層平民，探討文字如何既能毀滅世界，也能在絕望中成為拯救靈魂的防空洞。</p>
-        <span class="book-cta">進入導讀 →</span>
-      </a>
+      <header class="hero-banner">
+        <div class="hero-content">
+          <div class="salon-eyebrow">R114 Literature Archive · Meiji Western Salon Edition</div>
+          <h1>世界名著導讀</h1>
+          <div class="en-main-title">World Literature Companions</div>
+          <div class="divider-ornament"><span class="divider-diamond"></span></div>
+          <p class="header-desc">
+            典藏跨越國界與時代的文學導讀、歷史脈絡與連貫視覺插畫。
+            <span class="en-sub">A curated salon of bilingual reading companions, historical contexts, and illustrated narratives.</span>
+          </p>
+        </div>
+      </header>
 
-      <a class="book-card" href="./1002/index.html">
-        <span class="book-id">1002</span>
-        <div class="book-title">失去的藝術</div>
-        <div class="book-author">Alice Zeniter · 10 單元完整導讀</div>
-        <p class="book-desc">橫跨法屬阿爾及利亞、1962 年流亡與當代巴黎，書寫在時代夾縫中失語的三代「哈基人」，並附二戰背景與東亞歷史對照篇。</p>
-        <span class="book-cta">進入導讀 →</span>
-      </a>
+      <main class="catalog-grid">
+        <!-- 1001 偷書賊 -->
+        <a class="book-card" href="./1001/index.html">
+          <div>
+            <div class="book-no">NO. 1001</div>
+            <h2 class="book-title">偷書賊</h2>
+            <div class="book-title-en">The Book Thief</div>
+            <div class="book-author">馬格斯·朱薩克 Markus Zusak</div>
+            <p class="book-summary">
+              透過死神的敘事視角與顏色隱喻，凝視二戰德國小鎮天堂街裡，文字如何成為黑暗時代中抵抗遺忘與暴力的微光。
+            </p>
+            <p class="book-summary-en">
+              Narrated by Death through color and memory, tracing how words offer quiet resistance in a small WWII German town.
+            </p>
+          </div>
+          <div class="card-footer">
+            <span class="unit-tag">14 單元＋3 補充</span>
+            <span class="enter-btn">進入閱讀 →</span>
+          </div>
+        </a>
+
+        <!-- 1002 失去的藝術 -->
+        <a class="book-card" href="./1002/index.html">
+          <div>
+            <div class="book-no">NO. 1002</div>
+            <h2 class="book-title">失去的藝術</h2>
+            <div class="book-title-en">The Art of Losing (L'Art de perdre)</div>
+            <div class="book-author">艾莉絲·澤尼特 Alice Zeniter</div>
+            <p class="book-summary">
+              橫跨阿爾及利亞獨立戰爭與當代巴黎的三代家族史詩，剖析「哈基人」在國家背叛與雙重放逐下的沉默與記憶歸還。
+            </p>
+            <p class="book-summary-en">
+              A three-generation saga of the Harkis spanning Kabylie, 1962 exile, French internment camps, and contemporary Paris.
+            </p>
+          </div>
+          <div class="card-footer">
+            <span class="unit-tag">10 單元＋東亞對照</span>
+            <span class="enter-btn">進入閱讀 →</span>
+          </div>
+        </a>
+      </main>
+
+      <footer>
+        <div class="disclaimer-box">
+          聲明：本網站內容僅為簡易導讀與文學賞析，欲閱讀完整故事與原文藝術，請購買正版授權書籍。
+          <span class="en-sub">Disclaimer: This archive provides simplified reading guides for literary appreciation only. Please purchase officially licensed editions to read the full works.</span>
+        </div>
+        <div class="copyright">R114 · WORLD LITERATURE COMPANIONS · SOP V1.02</div>
+      </footer>
     </div>
-  </main>
-
-  <footer class="site-footer">
-    <p>世界名著導讀（R114）· 採用四位數書目編號架構（1001 起算）</p>
-  </footer>
+  </div>
 </body>
 </html>
