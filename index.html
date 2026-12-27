@@ -34,50 +34,54 @@
         repeating-linear-gradient(45deg, rgba(255,255,255,0.012) 0px, rgba(255,255,255,0.012) 1px, transparent 1px, transparent 14px);
     }
     .page-frame {
-      max-width: 1120px; margin: 28px auto; padding: 10px;
+      max-width: 1120px;
+      margin: 28px auto;
+      padding: 10px;
       border: 1px solid var(--gold);
       background: linear-gradient(180deg, rgba(36, 19, 14, 0.94), rgba(28, 14, 10, 0.98));
       box-shadow: 0 24px 70px rgba(0, 0, 0, 0.65);
     }
     .page-inner { border: 2px double var(--gold); padding: 44px 36px 36px; position: relative; }
-    .corner {
-      position: absolute; width: 14px; height: 14px;
-      border: 1px solid var(--gold-light); background: var(--crimson); transform: rotate(45deg);
-    }
-    .corner.tl { top: -8px; left: -8px; }
-    .corner.tr { top: -8px; right: -8px; }
-    .corner.bl { bottom: -8px; left: -8px; }
-    .corner.br { bottom: -8px; right: -8px; }
+    .corner { position: absolute; width: 14px; height: 14px; border: 1px solid var(--gold-light); background: var(--crimson); transform: rotate(45deg); }
+    .corner.tl { top: -8px; left: -8px; } .corner.tr { top: -8px; right: -8px; }
+    .corner.bl { bottom: -8px; left: -8px; } .corner.br { bottom: -8px; right: -8px; }
     header { text-align: center; padding-bottom: 30px; border-bottom: 1px solid var(--gold-dim); margin-bottom: 36px; }
     .salon-eyebrow { font-family: "Cinzel", serif; font-size: 0.78rem; letter-spacing: 0.34em; color: var(--gold-light); text-transform: uppercase; margin-bottom: 10px; }
-    h1 { font-size: clamp(2rem, 4.2vw, 3rem); font-weight: 700; letter-spacing: 0.16em; color: var(--ivory); text-shadow: 0 2px 10px rgba(0, 0, 0, 0.55); margin-bottom: 6px; }
+    h1 { font-size: clamp(2rem, 4.2vw, 3rem); font-weight: 700; letter-spacing: 0.16em; color: var(--ivory); margin-bottom: 6px; }
     .en-main-title { font-family: "Cinzel", serif; font-size: clamp(0.95rem, 1.8vw, 1.2rem); letter-spacing: 0.22em; color: var(--gold); margin-bottom: 18px; }
     .divider-ornament { display: flex; align-items: center; justify-content: center; gap: 14px; margin: 14px auto 20px; max-width: 340px; }
     .divider-ornament::before, .divider-ornament::after { content: ""; flex: 1; height: 1px; background: linear-gradient(90deg, transparent, var(--gold), transparent); }
     .divider-diamond { width: 8px; height: 8px; background: var(--gold-light); transform: rotate(45deg); }
     .header-desc { max-width: 680px; margin: 0 auto; font-size: 0.96rem; color: #dfd4be; }
     .header-desc .en-sub { display: block; font-family: "Cormorant Garamond", serif; font-style: italic; font-size: 1rem; color: #c9b99c; margin-top: 6px; }
-    .catalog-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(290px, 1fr)); gap: 28px; margin-bottom: 42px; }
+    .catalog-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); gap: 28px; margin-bottom: 42px; }
     .book-card {
       background: linear-gradient(160deg, var(--ivory) 0%, var(--parchment) 100%);
-      color: var(--ink); border: 1px solid var(--gold); outline: 1px solid rgba(201, 161, 90, 0.45); outline-offset: -6px;
-      padding: 28px 26px 24px; display: flex; flex-direction: column; justify-content: space-between;
-      text-decoration: none; transition: transform 0.28s ease, box-shadow 0.28s ease, border-color 0.28s ease;
+      color: var(--ink);
+      border: 1px solid var(--gold);
+      outline: 1px solid rgba(201, 161, 90, 0.45);
+      outline-offset: -6px;
+      padding: 28px 26px 24px;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      text-decoration: none;
+      transition: transform 0.28s ease, box-shadow 0.28s ease, border-color 0.28s ease;
       box-shadow: 0 12px 28px rgba(0, 0, 0, 0.42);
     }
-    .book-card:hover { transform: translateY(-5px); border-color: var(--gold-light); box-shadow: 0 18px 38px rgba(0, 0, 0, 0.6), 0 0 0 1px var(--gold-light); }
+    .book-card:hover { transform: translateY(-5px); border-color: var(--gold-light); box-shadow: 0 18px 38px rgba(0,0,0,0.6); }
     .book-no { font-family: "Cinzel", serif; font-size: 0.78rem; font-weight: 700; letter-spacing: 0.2em; color: var(--crimson); display: inline-flex; align-items: center; gap: 8px; margin-bottom: 10px; }
     .book-no::after { content: ""; width: 28px; height: 1px; background: var(--crimson); opacity: 0.6; }
     .book-title { font-size: 1.55rem; font-weight: 700; color: var(--mahogany-deep); margin-bottom: 4px; }
     .book-title-en { font-family: "Cormorant Garamond", serif; font-style: italic; font-size: 1.08rem; color: var(--crimson); margin-bottom: 12px; }
-    .book-author { font-size: 0.88rem; color: var(--ink-muted); padding-bottom: 12px; border-bottom: 1px solid rgba(101, 82, 70, 0.25); margin-bottom: 14px; }
+    .book-author { font-size: 0.88rem; color: var(--ink-muted); padding-bottom: 12px; border-bottom: 1px solid rgba(101,82,70,0.25); margin-bottom: 14px; }
     .book-summary { font-size: 0.92rem; color: var(--ink); margin-bottom: 8px; }
     .book-summary-en { font-family: "Cormorant Garamond", serif; font-style: italic; font-size: 0.94rem; color: var(--ink-muted); line-height: 1.5; margin-bottom: 20px; }
-    .card-footer { display: flex; align-items: center; justify-content: space-between; padding-top: 12px; border-top: 1px solid rgba(101, 82, 70, 0.2); }
+    .card-footer { display: flex; align-items: center; justify-content: space-between; padding-top: 12px; border-top: 1px solid rgba(101,82,70,0.2); }
     .unit-tag { font-size: 0.8rem; color: var(--ink-muted); }
     .enter-btn { font-family: "Cinzel", "Noto Serif TC", serif; font-size: 0.82rem; font-weight: 700; letter-spacing: 0.1em; color: var(--ivory); background: linear-gradient(180deg, var(--crimson), var(--crimson-dark)); border: 1px solid var(--gold); padding: 6px 14px; }
     footer { border-top: 1px solid var(--gold-dim); padding-top: 24px; text-align: center; color: #c9b99c; font-size: 0.85rem; }
-    .disclaimer-box { max-width: 760px; margin: 0 auto 14px; padding: 12px 18px; border: 1px solid rgba(201, 161, 90, 0.3); background: rgba(0, 0, 0, 0.22); font-size: 0.82rem; color: #d8c8ab; }
+    .disclaimer-box { max-width: 760px; margin: 0 auto 14px; padding: 12px 18px; border: 1px solid rgba(201,161,90,0.3); background: rgba(0,0,0,0.22); font-size: 0.82rem; color: #d8c8ab; }
     .disclaimer-box .en-sub { display: block; font-family: "Cormorant Garamond", serif; font-style: italic; font-size: 0.9rem; color: #b8a586; margin-top: 4px; }
     .copyright { font-family: "Cinzel", serif; font-size: 0.72rem; letter-spacing: 0.2em; color: var(--gold); }
     @media (max-width: 640px) { .page-frame { margin: 12px; padding: 6px; } .page-inner { padding: 28px 18px 24px; } }
@@ -86,7 +90,8 @@
 <body>
   <div class="page-frame">
     <div class="page-inner">
-      <span class="corner tl"></span><span class="corner tr"></span><span class="corner bl"></span><span class="corner br"></span>
+      <span class="corner tl"></span><span class="corner tr"></span>
+      <span class="corner bl"></span><span class="corner br"></span>
       <header>
         <div class="salon-eyebrow">R114 Literature Archive · Meiji Western Salon Edition</div>
         <h1>世界名著導讀</h1>
@@ -109,6 +114,7 @@
           </div>
           <div class="card-footer"><span class="unit-tag">14 單元＋3 補充</span><span class="enter-btn">進入閱讀 →</span></div>
         </a>
+
         <a class="book-card" href="./1002/index.html">
           <div>
             <div class="book-no">NO. 1002</div>
@@ -120,35 +126,49 @@
           </div>
           <div class="card-footer"><span class="unit-tag">10 單元＋東亞對照</span><span class="enter-btn">進入閱讀 →</span></div>
         </a>
+
         <a class="book-card" href="./1003/index.html">
           <div>
             <div class="book-no">NO. 1003</div>
             <h2 class="book-title">滿星疊的故事</h2>
-            <div class="book-title-en">Stories of Hin Taek</div>
+            <div class="book-title-en">Stories of Hin Taek / Ban Thoet Thai</div>
             <div class="book-author">曾燄 Zeng Yan</div>
-            <p class="book-summary">以親歷者與華文教師視角，記錄泰北孤軍在金三角紅土山谷中的日常、簡陋教室裡的ㄅㄆㄇㄈ與無國籍的尊嚴。</p>
-            <p class="book-summary-en">A teacher's chronicle of everyday endurance, bamboo classrooms, and stateless dignity in Northern Thailand's Golden Triangle.</p>
+            <p class="book-summary">從親歷者與華文教師視角書寫泰北孤軍後裔在紅土山谷中的日常、竹屋華校ㄅㄆㄇㄈ與地緣政治夾縫下的堅韌生存。</p>
+            <p class="book-summary-en">A first-hand chronicle of the KMT "Lost Army" descendants in Northern Thailand—red earth, bamboo schools, and geopolitics.</p>
           </div>
-          <div class="card-footer"><span class="unit-tag">10 單元＋地緣政治</span><span class="enter-btn">進入閱讀 →</span></div>
+          <div class="card-footer"><span class="unit-tag">10 單元中英對照</span><span class="enter-btn">進入閱讀 →</span></div>
         </a>
+
         <a class="book-card" href="./1004/index.html">
           <div>
             <div class="book-no">NO. 1004</div>
             <h2 class="book-title">咆哮山莊</h2>
             <div class="book-title-en">Wuthering Heights</div>
             <div class="book-author">艾蜜莉·勃朗特 Emily Brontë</div>
-            <p class="book-summary">走進 18 世紀末約克郡荒原上的兩座莊園，見證跨越生死的靈魂執念、階級復仇，以及下一代如何用文字破除詛咒。</p>
-            <p class="book-summary-en">Two Yorkshire estates across the windswept moors, tracing obsessive vengeance and cross-generational redemption through literacy.</p>
+            <p class="book-summary">19 世紀英格蘭約克郡荒原上的狂暴史詩，刻畫兩座莊園、兩代人在階級壓迫與復仇輪迴中，透過文字達成和解與救贖。</p>
+            <p class="book-summary-en">A Gothic epic of the Yorkshire moors tracing two generations caught between wild passion, revenge, and quiet redemption.</p>
           </div>
-          <div class="card-footer"><span class="unit-tag">12 單元純中文版</span><span class="enter-btn">進入閱讀 →</span></div>
+          <div class="card-footer"><span class="unit-tag">12 單元純中文深度版</span><span class="enter-btn">進入閱讀 →</span></div>
+        </a>
+
+        <a class="book-card" href="./1005/index.html">
+          <div>
+            <div class="book-no">NO. 1005</div>
+            <h2 class="book-title">紅與黑</h2>
+            <div class="book-title-en">Le Rouge et le Noir (Chronique de 1830)</div>
+            <div class="book-author">司湯達 Stendhal</div>
+            <p class="book-summary">法國波旁復辟晚期的時代紀事，追隨木匠之子于連·索雷爾在「紅色軍服」與「黑色教士長袍」之間的階級突圍與靈魂覺醒。</p>
+            <p class="book-summary-en">Stendhal's 1830 psychological realism masterpiece following Julien Sorel's fierce climb between the army red and clerical black.</p>
+          </div>
+          <div class="card-footer"><span class="unit-tag">11 單元純中文深度版</span><span class="enter-btn">進入閱讀 →</span></div>
         </a>
       </main>
       <footer>
         <div class="disclaimer-box">
-          聲明：本網站內容僅為簡易導讀與文學賞析，欲閱讀完整故事與原文藝術，請購買正版授權書籍。
-          <span class="en-sub">Disclaimer: This archive provides simplified reading guides for literary appreciation only. Please purchase officially licensed editions to read the full works.</span>
+          聲明：本網站內容僅為簡易導讀與文學賞析，欲閱讀完整故事與原文藝術，請購買正版授權書籍。公版作品（如 1004《咆哮山莊》、1005《紅與黑》）依 R114 SOP V1.04 提供深度詳解。
+          <span class="en-sub">Disclaimer: This archive provides reading guides for literary appreciation. Please purchase officially licensed editions for copyrighted works.</span>
         </div>
-        <div class="copyright">R114 · WORLD LITERATURE COMPANIONS · SOP V1.03</div>
+        <div class="copyright">R114 · WORLD LITERATURE COMPANIONS · SOP V1.04</div>
       </footer>
     </div>
   </div>
