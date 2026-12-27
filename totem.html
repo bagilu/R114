@@ -30,10 +30,10 @@ input:focus-visible+*,button:focus-visible,label:focus-within{outline:3px solid 
 <section id="start">
 <svg viewBox="0 0 100 100" aria-hidden="true"><rect width="100" height="100" fill="#fff"/><path d="M0 0H100L50 50ZM0 100H100L50 50Z" fill="#ff6a00"/><path d="M0 0L100 100M100 0L0 100" stroke="#111" stroke-width="1"/></svg>
 <h1>Measure furniture from one photo</h1>
-<ol><li>Lay the 10 cm totem flat on the desk.</li><li>Take a photo from above one corner, with the whole desktop in view.</li><li>Check the outline. Drag a corner if it is off.</li></ol>
+<ol><li>Lay the 10 cm totem flat on the desk.</li><li>Take a photo from above one corner, with the whole desktop in view and the card as large as you can.</li><li>Check the outline. Drag a corner if it is off.</li></ol>
 </section></main>
-<section id="panel"><div id="dims" hidden aria-live="polite"></div><p id="msg">Use the camera at normal 1× zoom, and do not crop the photo.</p>
-<div class="row"><button id="height" hidden>Add height</button><button id="save" hidden>Save picture</button>
+<section id="panel"><div id="dims" hidden aria-live="polite"></div><p id="msg">Use the camera at normal 1× zoom, and do not crop the photo. Version 0.2</p>
+<div class="row"><button id="use" class="primary" hidden>Use these corners</button><button id="height" hidden>Add height</button><button id="save" hidden>Save picture</button>
 <label class="btn primary" id="lcam"><input type="file" id="cam" accept="image/*" capture="environment"><span>Take photo</span></label>
 <label class="btn" id="lpick"><input type="file" id="pick" accept="image/*"><span>Choose photo</span></label></div></section>
 <script>
@@ -126,20 +126,38 @@ const Totem = (() => {
     }
     return { width: w, height: h, data: out, k };
   }
+  // Looks at two sizes: the small one averages out pencil streaks and noise.
   function find(img) {
-    const s = shrink(img, 1600), { width: w, height: h, data: d } = s, N = w * h;
-    const sat = new Uint8Array(N); // saturation (0-255) where the hue is orange, else 0
-    for (let i = 0; i < N; i++) {
-      const r = d[i * 4], g = d[i * 4 + 1], b = d[i * 4 + 2];
-      if (r < 60 || r < g || g < b) continue;
-      const hue = 60 * (g - b) / (r - b || 1);
-      if (hue >= 4 && hue <= 46) sat[i] = 255 * (r - b) / r;
-    }
     let best = null;
-    for (const th of [215, 190, 165, 140, 115, 90]) {
+    for (const side of [1600, 800]) {
+      const r = scan(img, side);
+      if (r && (!best || r.score > best.score + 0.03)) best = r;
+      if (best && best.score > 0.96) break;
+    }
+    return best;
+  }
+  function scan(img, maxSide) {
+    const s = shrink(img, maxSide), { width: w, height: h, data: d } = s, N = w * h;
+    // three ways to separate the card: how pure the orange is, how strong it is (tells it from
+    // brown wood of the same hue), and the white pair (tells it from a dark or wooden surface)
+    const sat = new Uint8Array(N), chroma = new Uint8Array(N), white = new Uint8Array(N);
+    for (let i = 0; i < N; i++) {
+      const r = d[i * 4], g = d[i * 4 + 1], b = d[i * 4 + 2], hi = Math.max(r, g, b), lo = Math.min(r, g, b);
+      if (hi - lo < 0.45 * hi && r - b < 0.33 * hi) white[i] = lo;
+      if (r < 60 || r < g || g < b * 0.92) continue;
+      const hue = 60 * (g - b) / (r - b || 1);
+      if (hue >= -4 && hue <= 46) { sat[i] = 255 * (r - b) / r; chroma[i] = r - b; }
+    }
+    const isOrange = (r, g, b) => { const u = 60 * (g - b) / (r - b || 1); return r - b > 0.3 * r && r > 50 && u > -2 && u < 46; };
+    let best = null;
+    const passes = [];
+    for (const t of [215, 190, 165, 140, 115, 90]) passes.push([sat, t]);
+    for (const t of [175, 150, 130, 112, 96, 80, 65]) passes.push([chroma, t]);
+    for (const t of [205, 180, 155, 130, 105, 80]) passes.push([white, t]);
+    for (const [map, th] of passes) {
       const seen = new Uint8Array(N), comps = [], stack = new Int32Array(N);
       for (let i = 0; i < N; i++) {
-        if (seen[i] || sat[i] < th) continue;
+        if (seen[i] || map[i] < th) continue;
         let n = 1, top = 0; stack[top++] = i; seen[i] = 1;
         const edge = [];
         while (top) {
@@ -149,7 +167,7 @@ const Totem = (() => {
             const X = x + dx, Y = y + dy;
             if (X < 0 || Y < 0 || X >= w || Y >= h) { e = true; continue; }
             const q = Y * w + X;
-            if (sat[q] < th) { e = true; continue; }
+            if (map[q] < th) { e = true; continue; }
             if (!seen[q]) { seen[q] = 1; stack[top++] = q; n++; }
           }
           if (e) edge.push([x, y]);
@@ -174,19 +192,24 @@ const Totem = (() => {
         if (ar < 120) continue;
         const H = homography(SQ, q);
         if (!H) continue;
-        let tb = 0, lr = 0, nt = 0, nl = 0;
+        const col = [[0, 0, 0], [0, 0, 0]], val = [[], []];
         for (let a = -4.6; a < 5; a += 0.4) for (let b = -4.6; b < 5; b += 0.4) {
           if (Math.abs(Math.abs(a) - Math.abs(b)) < 0.7) continue;
-          const [x, y] = apply(H, a, b), o = sat[Math.round(y) * w + Math.round(x)] >= th;
-          if (Math.abs(b) > Math.abs(a)) { nt++; tb += o; } else { nl++; lr += o; }
+          const [x, y] = apply(H, a, b), at = (Math.round(y) * w + Math.round(x)) * 4, pair = Math.abs(b) > Math.abs(a) ? 0 : 1;
+          for (let c = 0; c < 3; c++) col[pair][c] += d[at + c];
+          val[pair].push((d[at] - d[at + 2]) / Math.max(40, d[at], d[at + 2]));
         }
-        const sc = Math.abs(tb / nt - lr / nl);
-        if (sc < 0.75) continue;
-        if (lr / nl > tb / nt) q = [q[1], q[2], q[3], q[0]];
-        const val = sc + 0.02 * Math.log(ar);
-        if (!best || val > best.val) best = { val, score: sc, quad: q };
+        // whatever map proposed the outline, judge it by colour: one pair orange, the other clearly not
+        const m = col.map((c, i) => c.map(v => v / val[i].length)), mean = val.map(v => v.reduce((x, y) => x + y, 0) / v.length);
+        const io = mean[0] > mean[1] ? 0 : 1;
+        if (!isOrange(...m[io]) || mean[io] - mean[1 - io] < 0.3) continue;
+        const cut = (mean[0] + mean[1]) / 2, sc = (val[io].filter(v => v > cut).length + val[1 - io].filter(v => v < cut).length) / (val[0].length + val[1].length);
+        if (sc < 0.88) continue;
+        if (io) q = [q[1], q[2], q[3], q[0]];
+        const rank = sc + 0.02 * Math.log(ar);
+        if (!best || rank > best.rank) best = { rank, score: sc, quad: q };
       }
-      if (best && best.score > 0.9) break;
+      if (best && best.score > 0.98) break;
     }
     if (!best) return null;
     const quad = best.quad.map(([x, y]) => [(x + 0.5) * s.k - 0.5, (y + 0.5) * s.k - 0.5]);
@@ -203,8 +226,8 @@ const Totem = (() => {
     };
   }
   // position of the strongest inside->outside drop along a normal, or null
-  function edgeAt(S, x, y, nx, ny, R, minStep, signed = true) {
-    const st = 0.5, m = Math.ceil(R / st), v = [];
+  function edgeAt(S, x, y, nx, ny, R, minStep, signed = true, st = 0.5) { // st: sampling step, wider for soft edges
+    const m = Math.ceil(R / st), v = [];
     for (let i = -m - 2; i <= m + 2; i++) v.push(S(x + nx * i * st, y + ny * i * st));
     let bi = -1, bv = 0; const g = [];
     for (let i = 2; i < v.length - 2; i++) {
@@ -220,12 +243,14 @@ const Totem = (() => {
   }
   function refine(img, quad) {
     const S = sampler(img, (d, o) => d[o] - d[o + 2]);
+    const Y = sampler(img, (d, o) => 0.3 * d[o] + 0.59 * d[o + 1] + 0.11 * d[o + 2]);
     const pts = []; // [model x, y as function of e, inside direction]
-    for (let t = -4.2; t <= 4.21; t += 0.2) { pts.push([t, -5, 0, 0, -1]); pts.push([t, 5, 0, 0, 1]); }
+    for (let t = -4.2; t <= 4.21; t += 0.2) { pts.push([t, -5, 0, 0, -1]); pts.push([t, 5, 0, 0, 1]);
+      pts.push([-5, t, 0, -1, 0, 1]); pts.push([5, t, 0, 1, 0, 1]); } // cut edge beside the white triangles, if visible
     for (let t = 0.9; t <= 4.3; t += 0.15) for (const sx of [-1, 1]) for (const sy of [-1, 1])
       pts.push([sx * t, sy * t, sy, sx, -sy]); // orange for |y| > |x| + e; outward normal is (sx,-sy)
     let p = [...homography(SQ, quad).slice(0, 8), 0.05];
-    const side = Math.sqrt(Math.abs(area(quad)));
+    const side = Math.sqrt(Math.abs(area(quad))), st = Math.max(0.5, side / 200);
     const place = (p, m) => apply([...p.slice(0, 8), 1], m[0], m[1] + m[2] * p[8]);
     const normal = (p, m) => {
       const a = place(p, m), T = [...p.slice(0, 8), 1], tx = -m[4] * .02, ty = m[3] * .02;
@@ -238,7 +263,8 @@ const Totem = (() => {
     for (let it = 0; it < 14; it++) {
       const R = Math.max(2.5, side * (it < 3 ? 0.07 : it < 6 ? 0.04 : 0.02)), rows = [], res = [];
       for (const m of pts) {
-        const [a, nx, ny] = normal(p, m), r = edgeAt(S, a[0], a[1], nx, ny, R, 12);
+        if (m[5] && (it < 6 || Math.abs(m[1]) > 3.7)) continue; // use the cut edge only once the fit is close
+        const [a, nx, ny] = normal(p, m), r = m[5] ? edgeAt(Y, a[0], a[1], nx, ny, R, 20, false, st) : edgeAt(S, a[0], a[1], nx, ny, R, 7, true, st);
         if (r === null) continue;
         const J = p.map((v, k) => { const e = 1e-6 * Math.max(1e-3, Math.abs(v)), q = p.slice(); q[k] += e; const b = place(q, m); return (nx * (b[0] - a[0]) + ny * (b[1] - a[1])) / e; });
         rows.push(J); res.push(r);
@@ -258,7 +284,7 @@ const Totem = (() => {
     const H = [...p.slice(0, 8), 1], corners = SQ.map(c => apply(H, ...c).slice(0, 2));
     const J = []; // d corners / d p
     SQ.forEach((c, i) => [0, 1].forEach(a => J.push(p.slice(0, 8).map((v, k) => { const e = 1e-5 * Math.max(1e-3, Math.abs(v)), q = H.slice(); q[k] += e; return (apply(q, ...c)[a] - corners[i][a]) / e; }))));
-    const C = J.map((r, i) => J.map((s, j) => { let t = i === j ? 0.08 ** 2 : 0; for (let a = 0; a < 8; a++) for (let b = 0; b < 8; b++) t += r[a] * cov[a][b] * s[b]; return t; }));
+    const C = J.map((r, i) => J.map((s, j) => { let t = i === j ? 0.08 ** 2 + (0.003 * side) ** 2 : 0; for (let a = 0; a < 8; a++) for (let b = 0; b < 8; b++) t += r[a] * cov[a][b] * s[b]; return t; }));
     const moved = Math.max(...corners.map((c, i) => Math.hypot(c[0] - quad[i][0], c[1] - quad[i][1])));
     if (moved > 0.3 * side || rms > Math.max(1.5, 0.03 * side)) return null;
     return { H, corners, cov: C, rms, side };
@@ -341,13 +367,34 @@ const Totem = (() => {
       legCorner, misfit, f: Math.exp(s.p[6]), distance: Math.hypot(s.p[3], s.p[4], s.p[5]), rect: rp.map(c => cam(c[0], c[1], 0)), project: cam, rectModel: rp };
   }
 
+  // smallest-growth outer quad: drop the least important side and extend its neighbours, so rounded corners become sharp
+  function outer(h) {
+    h = h.slice();
+    while (h.length > 4) {
+      let b = null; const n = h.length;
+      for (let i = 0; i < n; i++) {
+        const p = h[(i + n - 1) % n], a = h[i], c = h[(i + 1) % n], d = h[(i + 2) % n];
+        const ux = a[0] - p[0], uy = a[1] - p[1], vx = c[0] - d[0], vy = c[1] - d[1], D = ux * vy - uy * vx; if (Math.abs(D) < 1e-9) continue;
+        const t = ((d[0] - a[0]) * vy - (d[1] - a[1]) * vx) / D, w = ((d[0] - a[0]) * uy - (d[1] - a[1]) * ux) / D; if (t < 0 || w < 1) continue;
+        const x = [a[0] + t * ux, a[1] + t * uy], g = Math.abs(area([a, x, c])); if (!b || g < b.g) b = { i, x, g };
+      }
+      if (!b) return null;
+      const j = (b.i + 1) % n; h[b.i] = b.x; h.splice(j, 1);
+    }
+    return h.length === 4 ? h : null;
+  }
+
   // ---------- step 4: suggest the surface's outline ----------
-  function suggest(img, fit) { // stricter colour tolerance each time the area leaks past the edge
-    const s = shrink(img, 800);
-    for (const tol of [16, 11, 8, 6, 4]) { const q = trace(img, fit, s, tol); if (q) return q; }
+  function suggest(img, fit, check) { // stricter neighbour tolerance if the area leaks past the edge, then looser overall colour for shadows and wood grain
+    const s = shrink(img, 800), big = Math.max(img.width, img.height);
+    s.fine = [1600, 800].map(v => shrink(img, big / Math.max(1, Math.round(big / v)))); // edges are located at standard sizes, so soft 12 MP photos behave like small ones
+    for (const loose of [0, 1, 2]) for (const tol of [16, 11, 8, 6, 4]) {
+      for (const quad of trace(img, fit, s, tol, loose) || []) for (const F of s.fine) { const q = snap(F, quad); if (q && (!check || check(q))) return q; }
+    }
     return null;
   }
-  function trace(img, fit, s, tolerance) {
+  function trace(img, fit, s, tolerance, loose) {
+    const [cMax, tMin, tMax] = [[0.11, 0.62, 1.5], [0.18, 0.45, 2], [0.26, 0.3, 2.6]][loose];
     const { width: w, height: h, data: d, k } = s, N = w * h, Hi = inv3(fit.H);
     const at = (x, y) => apply(Hi, (x + .5) * k - .5, (y + .5) * k - .5), sg = Math.sign(apply(Hi, ...fit.corners[0])[2]);
     const seedC = [[], [], []], reg = new Uint8Array(N), st = [];
@@ -358,7 +405,7 @@ const Totem = (() => {
     }
     if (st.length < 12) return null;
     const med = seedC.map(a => a.sort((p, q) => p - q)[a.length >> 1]), sum = med[0] + med[1] + med[2] || 1;
-    const like = i => { const o = i * 4, t = d[o] + d[o + 1] + d[o + 2] || 1; let c = 0; for (let j = 0; j < 3; j++) c += Math.abs(d[o + j] / t - med[j] / sum); return c < 0.11 && t / sum > 0.62 && t / sum < 1.5; };
+    const like = i => { const o = i * 4, t = d[o] + d[o + 1] + d[o + 2] || 1; let c = 0; for (let j = 0; j < 3; j++) c += Math.abs(d[o + j] / t - med[j] / sum); return c < cMax && t / sum > tMin && t / sum < tMax; };
     const stack = st.filter(like); stack.forEach(i => reg[i] = 1);
     while (stack.length) {
       const p = stack.pop(), x = p % w, y = (p / w) | 0;
@@ -381,19 +428,22 @@ const Totem = (() => {
       if (e) edge.push([x, y]);
     }
     if (edge.length < 20) return null;
-    const pl = hull(edge).map(([x, y]) => at(x, y)); if (pl.some(v => v[2] * sg <= 0)) return null;
+    const he = hull(edge), pl = he.map(([x, y]) => at(x, y)); if (pl.some(v => v[2] * sg <= 0)) return null;
     const hp = hull(pl.map(v => [v[0], v[1]])); let best = null;
     hp.forEach((a, i) => { const b = hp[(i + 1) % hp.length], t = Math.atan2(b[1] - a[1], b[0] - a[0]), c = Math.cos(t), z = Math.sin(t);
       const u = hp.map(v => c * v[0] + z * v[1]), v = hp.map(p => -z * p[0] + c * p[1]), x0 = Math.min(...u), x1 = Math.max(...u), y0 = Math.min(...v), y1 = Math.max(...v), A = (x1 - x0) * (y1 - y0);
       if (!best || A < best.A) best = { A, r: [[x0, y0], [x1, y0], [x1, y1], [x0, y1]].map(([X, Y]) => [c * X - z * Y, z * X + c * Y]) }; });
-    let quad = best.r.map(v => apply(fit.H, v[0], v[1]).slice(0, 2));
-    if (area(quad) < 0) quad.reverse();
-    const fill = cnt * k * k / Math.abs(area(quad));
-    if (border > 6 || fill < 0.75 || Math.abs(area(quad)) > 0.95 * img.width * img.height) return null;
-    // snap each side to the nearest strong edge
-    const S = sampler(img, (D, o) => 0.3 * D[o] + 0.59 * D[o + 1] + 0.11 * D[o + 2]), R = 0.012 * Math.hypot(img.width, img.height);
-    const lines = quad.map((a, i) => {
-      const b = quad[(i + 1) % 4], l = Math.hypot(b[0] - a[0], b[1] - a[1]), n = [(b[1] - a[1]) / l, -(b[0] - a[0]) / l], P = [];
+    // two candidates: the outline's own four main sides, and the best rectangle in the card's plane
+    const good = q => { if (!q) return false; if (area(q) < 0) q.reverse(); const A = Math.abs(area(q)); return cnt * k * k / A >= 0.75 && A < 0.95 * img.width * img.height; };
+    if (border > 6) return null;
+    return [outer(he)?.map(([x, y]) => [(x + .5) * k - .5, (y + .5) * k - .5]), best.r.map(v => apply(fit.H, v[0], v[1]).slice(0, 2))].filter(good);
+  }
+  // move each side to the nearest strong straight edge; null if any side has none
+  function snap(F, quad) {
+    const fk = F.k, down = p => [(p[0] + .5) / fk - .5, (p[1] + .5) / fk - .5];
+    const S = sampler(F, (D, o) => 0.3 * D[o] + 0.59 * D[o + 1] + 0.11 * D[o + 2]), R = 0.012 * Math.hypot(F.width, F.height), small = quad.map(down);
+    const lines = small.map((a, i) => {
+      const b = small[(i + 1) % 4], l = Math.hypot(b[0] - a[0], b[1] - a[1]), n = [(b[1] - a[1]) / l, -(b[0] - a[0]) / l], P = [];
       for (let t = 0.06; t < 0.95; t += 0.012) { const x = a[0] + t * (b[0] - a[0]), y = a[1] + t * (b[1] - a[1]), e = edgeAt(S, x, y, ...n, R, 14, false); if (e !== null) P.push([x + n[0] * e, y + n[1] * e]); }
       let bl = null;
       for (let i = 0; i < P.length; i++) for (let j = i + 12; j < P.length; j += 5) {
@@ -407,7 +457,7 @@ const Totem = (() => {
     });
     if (lines.includes(null)) return null;
     const cr = lines.map((b, i) => { const a = lines[(i + 3) % 4], D = a[0] * b[1] - a[1] * b[0]; return [(a[2] * b[1] - a[1] * b[2]) / D, (a[0] * b[2] - a[2] * b[0]) / D]; });
-    return cr.every((c, i) => Math.hypot(c[0] - quad[i][0], c[1] - quad[i][1]) < 4 * R) ? cr : null;
+    return cr.every((c, i) => Math.hypot(c[0] - small[i][0], c[1] - small[i][1]) < 4 * R) ? cr.map(c => [(c[0] + .5) * fk - .5, (c[1] + .5) * fk - .5]) : null;
   }
 
   // ---------- focal length from the photo's EXIF ----------
@@ -426,7 +476,11 @@ const Totem = (() => {
     }
     return null;
   }
-  return { find, refine, measure, suggest, exifFocal35, area, apply };
+  /* a totem marked by hand: corners clockwise, sigma = how exactly they were placed, in pixels */
+  function byHand(corners, sigma) {
+    return { H: homography(SQ, corners), corners, cov: corners.concat(corners).map((_, i) => corners.concat(corners).map((_, j) => i === j ? sigma * sigma : 0)), rms: sigma, side: Math.sqrt(Math.abs(area(corners))) };
+  }
+  return { byHand, find, refine, measure, suggest, exifFocal35, area, apply };
 })();
 
 </script>
@@ -439,7 +493,7 @@ const pause = () => new Promise(r => setTimeout(r, 30));
 
 async function load(file) {
   if (!file) return;
-  $('start').hidden = true; $('dims').hidden = $('height').hidden = $('save').hidden = true; st = null; draw();
+  $('start').hidden = true; $('dims').hidden = $('height').hidden = $('save').hidden = $('use').hidden = true; st = null; draw();
   say('Looking for the totem…'); await pause();
   let bmp, f35 = null;
   try { f35 = Totem.exifFocal35(await file.slice(0, 262144).arrayBuffer()); } catch {}
@@ -451,9 +505,39 @@ async function load(file) {
   st = { pic: c, f: diag * (f35 || 26) / 43.267, fSigma: f35 ? 0.04 : 0.25, f35, foot: null, res: null, corners: null, fit: null };
   fitView(); draw(); await pause();
   const found = Totem.find(img); st.fit = found && Totem.refine(img, found.quad);
-  if (!st.fit) { say('No totem found. Check that both orange triangles are fully visible, in focus and without glare, then take another photo.', true); return; }
-  const guess = Totem.suggest(img, st.fit); st.auto = !!guess;
-  st.corners = guess || defaultQuad(); $('height').textContent = 'Add height'; $('height').hidden = $('save').hidden = false;
+  if (st.fit) await outline(img); else askTap();
+}
+function askTap() {
+  st.mode = 'tap'; st.card = null; $('use').hidden = true;
+  say('The totem was not found automatically. Tap the middle of the card in the photo.', true); draw();
+}
+const pixels = () => st.pic.getContext('2d').getImageData(0, 0, st.pic.width, st.pic.height);
+async function tapped(p) {
+  st.mode = null; say('Looking closely there…'); await pause();
+  const g = st.pic.getContext('2d'), W = st.pic.width, H = st.pic.height, big = Math.max(W, H);
+  for (const k of [0.12, 0.2, 0.35]) {
+    const n = Math.round(big * k), x = Math.max(0, Math.round(p[0] - n / 2)), y = Math.max(0, Math.round(p[1] - n / 2));
+    if (x >= W - 1 || y >= H - 1) break;
+    const crop = g.getImageData(x, y, Math.min(n, W - x), Math.min(n, H - y)), f = Totem.find(crop); if (!f) continue;
+    const q = f.quad.map(c => [c[0] + x, c[1] + y]), xs = q.map(c => c[0]), ys = q.map(c => c[1]);
+    if (p[0] < Math.min(...xs) || p[0] > Math.max(...xs) || p[1] < Math.min(...ys) || p[1] > Math.max(...ys)) continue;
+    const img = pixels(); st.fit = Totem.refine(img, q); if (st.fit) { await outline(img); return; }
+  }
+  // bring the card close, so that the corners are easy to hit
+  const b = cv.getBoundingClientRect(); view.s = Math.min(b.width, b.height) / (0.16 * big); view.x = b.width / 2 - p[0] * view.s; view.y = b.height / 2 - p[1] * view.s;
+  const r = b.width / 5 / view.s; st.mode = 'card'; st.card = [[-r, -r], [r, -r], [r, r], [-r, r]].map(d => [p[0] + d[0], p[1] + d[1]]);
+  $('use').hidden = false; say('Drag the four circles onto the corners of the card.', true); draw();
+}
+$('use').onclick = async () => {
+  if (Totem.area(st.card) <= 0) { say('The four corners cross each other. Drag them back into order.', true); return; }
+  const c = st.card, img = pixels(), rot = [c[1], c[2], c[3], c[0]];
+  st.fit = Totem.refine(img, c) || Totem.refine(img, rot) || Totem.byHand(c, Math.hypot(st.pic.width / 1500, 1 / view.s));
+  st.mode = st.card = null; $('use').hidden = true; fitView(); await outline(img);
+};
+async function outline(img) {
+  const fits = q => { const r = Totem.measure({ width: st.pic.width, height: st.pic.height, fit: st.fit, corners: q, foot: null, f: st.f, fSigma: st.fSigma, tapSigma: 3 * st.pic.width / 1600 }); return r && r.misfit < 2.5 && Math.min(r.width, r.depth) > 15; };
+  const guess = Totem.suggest(img, st.fit, fits); st.auto = !!guess;
+  st.corners = guess || defaultQuad(); $('height').textContent = 'Add height';
   update();
 }
 function defaultQuad() {
@@ -465,16 +549,17 @@ function defaultQuad() {
 function update() {
   const px = 1 / (view.s || 1);
   st.res = Totem.measure({ width: st.pic.width, height: st.pic.height, fit: st.fit, corners: st.corners, foot: st.foot, footCorner: st.footCorner, f: st.f, fSigma: st.fSigma, tapSigma: Math.hypot(st.pic.width / 1500, Math.min(px, 6)) });
-  const r = st.res; $('dims').hidden = !r;
+  const r = st.res, ready = st.auto || st.touched; // no numbers until the outline is on the furniture
+  $('dims').hidden = !r || !ready; $('height').hidden = $('save').hidden = !ready;
   if (!r) { say('The four corners cross each other. Drag them back into order.', true); draw(); return; }
   const cell = (n, v, e) => `<div><span>${n}</span><b>${v.toFixed(1)}</b><i>± ${Math.max(0.1, e).toFixed(1)} cm</i></div>`;
   const L = r.width >= r.depth;
   $('dims').innerHTML = cell('Length', L ? r.width : r.depth, L ? r.widthErr : r.depthErr) + cell('Width', L ? r.depth : r.width, L ? r.depthErr : r.widthErr) + (r.height ? cell('Height', r.height, r.heightErr) : '');
-  if (r.misfit > 3) say('These corners do not fit a rectangle, so the numbers are unreliable. Check each corner.', true);
+  if (!ready) say('Totem found, but the desk edges were not clear. Drag the four circles onto the corners of the desktop.', true);
+  else if (r.misfit > 3) say('These corners do not fit a rectangle, so the numbers are unreliable. Check each corner.', true);
   else if (st.fit.side < 60) say('The totem is small in this photo. Move closer or use a higher resolution for a better result.', true);
   else if (st.foot) say(r.height && r.heightErr > 0.08 * r.height ? 'Drag the lower end of the dashed line onto the floor, straight below the corner. For a tighter height, take the photo from lower down.' : 'Drag the lower end of the dashed line onto the floor, straight below the corner.');
-  else if (!st.auto && !st.touched) say('Totem found, but the desk edges were not clear. Drag the four corners onto the desktop.', true);
-  else say('Totem found. Pinch to zoom, and drag any corner that is off.');
+  else say('Totem found. Pinch to zoom, and drag any corner that is off. If a corner is rounded, put the circle where the two straight edges would meet.');
   draw();
 }
 function fitView() {
@@ -487,12 +572,13 @@ function overlay(g, u) { // draw in photo coordinates; u = photo pixels per scre
     g.lineWidth = (w + 2.5) * u; g.strokeStyle = 'rgba(0,0,0,.6)'; g.stroke(); g.lineWidth = w * u; g.strokeStyle = col; g.stroke(); g.setLineDash([]); };
   const tag = (t, p) => { g.font = `600 ${16 * u}px system-ui,sans-serif`; const w = g.measureText(t).width + 14 * u, h = 26 * u; const x = Math.max(w / 2, Math.min(st.pic.width - w / 2, p[0])), y = Math.max(h / 2, Math.min(st.pic.height - h / 2, p[1]));
     g.fillStyle = 'rgba(18,24,22,.88)'; g.beginPath(); g.roundRect(x - w / 2, y - h / 2, w, h, 5 * u); g.fill(); g.fillStyle = '#fff'; g.textAlign = 'center'; g.textBaseline = 'middle'; g.fillText(t, x, y + u); };
+  if (st.card) line(st.card, '#3df0c0', 2, true);
   if (st.fit) line(st.fit.corners, '#3df0c0', 2, true);
   if (!st.corners) return;
   line(st.corners, '#fff', 2.5, true);
   const r = st.res; let foot = null;
   if (r && st.foot && r.height) { foot = st.corners[r.legCorner]; line([foot, st.foot], '#ffd23d', 2.5, false, true); }
-  if (r) { tag(r.width.toFixed(1) + ' cm', mid(st.corners[3], st.corners[2])); tag(r.depth.toFixed(1) + ' cm', mid(st.corners[1], st.corners[2])); if (foot) tag(r.height.toFixed(1) + ' cm', mid(foot, st.foot)); }
+  if (r && (st.auto || st.touched)) { tag(r.width.toFixed(1) + ' cm', mid(st.corners[3], st.corners[2])); tag(r.depth.toFixed(1) + ' cm', mid(st.corners[1], st.corners[2])); if (foot) tag(r.height.toFixed(1) + ' cm', mid(foot, st.foot)); }
 }
 function draw() {
   const r = cv.getBoundingClientRect(), d = devicePixelRatio || 1; cv.width = r.width * d; cv.height = r.height * d;
@@ -506,22 +592,25 @@ function draw() {
     cx.beginPath(); cx.arc(X, Y, R, 0, 7); cx.lineWidth = 3; cx.strokeStyle = '#fff'; cx.stroke(); cx.lineWidth = 1.5; cx.strokeStyle = '#ff6a00'; cx.beginPath(); cx.moveTo(X - 16, Y); cx.lineTo(X + 16, Y); cx.moveTo(X, Y - 16); cx.lineTo(X, Y + 16); cx.stroke();
   }
 }
-const handles = () => st && st.corners ? (st.foot ? [...st.corners, st.foot] : st.corners) : [];
+const handles = () => st && st.card ? st.card : st && st.corners ? (st.foot ? [...st.corners, st.foot] : st.corners) : [];
 const toScreen = p => [p[0] * view.s + view.x, p[1] * view.s + view.y];
-let drag = null, last = null; const ptr = new Map();
+let drag = null, last = null, still = null; const ptr = new Map();
 cv.addEventListener('pointerdown', e => {
   if (!st) return; cv.setPointerCapture(e.pointerId); ptr.set(e.pointerId, [e.offsetX, e.offsetY]); drag = null;
   if (ptr.size === 1) { let b = 34; handles().forEach((h, i) => { const s = toScreen(h), d = Math.hypot(s[0] - e.offsetX, s[1] - e.offsetY); if (d < b) { b = d; drag = i; } }); }
-  last = null; draw();
+  last = null; still = ptr.size === 1 ? [e.offsetX, e.offsetY] : null; draw();
 });
 cv.addEventListener('pointermove', e => {
   const p = ptr.get(e.pointerId); if (!p) return; const dx = e.offsetX - p[0], dy = e.offsetY - p[1]; ptr.set(e.pointerId, [e.offsetX, e.offsetY]);
   if (ptr.size === 2) { const [a, b] = [...ptr.values()], c = mid(a, b), l = Math.hypot(a[0] - b[0], a[1] - b[1]); if (last) zoom(l / last.l, c, last.c); last = { l, c }; }
-  else if (drag !== null) { const h = handles()[drag]; h[0] += dx / view.s; h[1] += dy / view.s; st.touched = true; }
+  else if (drag !== null) { const h = handles()[drag]; h[0] += dx / view.s; h[1] += dy / view.s; if (!st.card) st.touched = true; }
   else { view.x += dx; view.y += dy; }
+  if (still && Math.hypot(e.offsetX - still[0], e.offsetY - still[1]) > 8) still = null;
   draw();
 });
-const up = e => { ptr.delete(e.pointerId); last = null; if (drag !== null) { drag = null; update(); } else draw(); };
+const up = e => { ptr.delete(e.pointerId); last = null; if (drag !== null) { drag = null; if (st.card) draw(); else update(); return; }
+  if (still && st && st.mode === 'tap' && e.type === 'pointerup') { tapped([(still[0] - view.x) / view.s, (still[1] - view.y) / view.s]); return; }
+  draw(); };
 cv.addEventListener('pointerup', up); cv.addEventListener('pointercancel', up);
 function zoom(k, c, from = c) { const s = Math.max(0.03, Math.min(8, view.s * k)); k = s / view.s; view.x = c[0] - (from[0] - view.x) * k; view.y = c[1] - (from[1] - view.y) * k; view.s = s; }
 cv.addEventListener('wheel', e => { if (!st) return; e.preventDefault(); zoom(Math.exp(-e.deltaY * 0.0015), [e.offsetX, e.offsetY]); draw(); }, { passive: false });
