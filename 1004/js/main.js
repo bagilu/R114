@@ -43,4 +43,38 @@ document.addEventListener('DOMContentLoaded', () => {
   lightboxClose.addEventListener('click', closeLightbox);
   lightbox.addEventListener('click', (e) => { if (e.target === lightbox) closeLightbox(); });
   document.addEventListener('keydown', (e) => { if (e.key === 'Escape') closeLightbox(); });
+
+  // 高中生版 第四章閱讀音樂按鈕控制
+  const musicBtn = document.getElementById('hsCh04MusicBtn');
+  const musicIcon = document.getElementById('hsCh04MusicIcon');
+  const musicLabel = document.getElementById('hsCh04MusicLabel');
+  const ch04Audio = document.getElementById('hsCh04Audio');
+
+  if (musicBtn && ch04Audio) {
+    musicBtn.addEventListener('click', () => {
+      if (ch04Audio.paused) {
+        ch04Audio.play().then(() => {
+          musicBtn.classList.add('playing');
+          musicBtn.setAttribute('aria-pressed', 'true');
+          musicIcon.textContent = '⏸';
+          musicLabel.textContent = '暫停閱讀音樂';
+        }).catch(() => {
+          musicLabel.textContent = '無法自動播放，請再按一次';
+        });
+      } else {
+        ch04Audio.pause();
+        musicBtn.classList.remove('playing');
+        musicBtn.setAttribute('aria-pressed', 'false');
+        musicIcon.textContent = '▶';
+        musicLabel.textContent = '按下閱讀音樂鈕';
+      }
+    });
+
+    ch04Audio.addEventListener('ended', () => {
+      musicBtn.classList.remove('playing');
+      musicBtn.setAttribute('aria-pressed', 'false');
+      musicIcon.textContent = '▶';
+      musicLabel.textContent = '重新播放閱讀音樂';
+    });
+  }
 });
