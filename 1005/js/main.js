@@ -67,3 +67,35 @@ document.addEventListener("DOMContentLoaded", () => {
     if (e.key === "Escape" && lightbox.classList.contains("open")) closeLightbox();
   });
 });
+
+// 第四章閱讀音樂按鈕控制
+document.addEventListener("DOMContentLoaded", () => {
+  const ch4Audio = document.getElementById("ch4Audio");
+  const ch4MusicBtn = document.getElementById("ch4MusicBtn");
+  const ch4MusicHint = document.getElementById("ch4MusicHint");
+
+  if (ch4Audio && ch4MusicBtn) {
+    ch4MusicBtn.addEventListener("click", () => {
+      if (ch4Audio.paused) {
+        ch4Audio.play().then(() => {
+          ch4MusicBtn.classList.add("playing");
+          ch4MusicBtn.textContent = "❚❚ 暫停閱讀音樂";
+          if (ch4MusicHint) ch4MusicHint.textContent = "音樂播放中（捲動頁面不會停止）";
+        }).catch(() => {
+          if (ch4MusicHint) ch4MusicHint.textContent = "請再點擊一次以啟動音樂播放";
+        });
+      } else {
+        ch4Audio.pause();
+        ch4MusicBtn.classList.remove("playing");
+        ch4MusicBtn.textContent = "▶ 按下閱讀音樂鈕";
+        if (ch4MusicHint) ch4MusicHint.textContent = "已暫停，可隨時繼續播放";
+      }
+    });
+
+    ch4Audio.addEventListener("ended", () => {
+      ch4MusicBtn.classList.remove("playing");
+      ch4MusicBtn.textContent = "▶ 重新播放閱讀音樂";
+      if (ch4MusicHint) ch4MusicHint.textContent = "音樂已播放完畢";
+    });
+  }
+});

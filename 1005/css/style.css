@@ -382,3 +382,98 @@ tr:nth-child(even) td { background-color: #f5f0e6; }
   .main-content { margin-left: 0; padding: 74px 18px 40px; }
   .chapter-section { padding: 22px 18px; scroll-margin-top: 68px; }
 }
+
+/* === 高中生版目錄與章節樣式 === */
+.toc-divider {
+  margin: 14px 10px 6px;
+  padding: 6px 10px 4px;
+  font-family: var(--font-serif);
+  font-size: 0.78rem;
+  font-weight: 700;
+  letter-spacing: 2px;
+  color: var(--accent-gold);
+  border-top: 1px solid rgba(181, 141, 75, 0.35);
+  border-bottom: 1px solid rgba(181, 141, 75, 0.2);
+}
+
+.hs-banner {
+  background: linear-gradient(135deg, #2b1d18 0%, #631217 100%);
+  color: #f7f1e3;
+  padding: 30px 34px;
+  border-radius: 8px;
+  border-left: 5px solid var(--accent-gold);
+  box-shadow: var(--shadow-soft);
+  margin: 44px 0 32px;
+  scroll-margin-top: 24px;
+}
+.hs-banner .hero-tag {
+  margin-bottom: 10px;
+}
+.hs-banner h2 {
+  font-family: var(--font-serif);
+  font-size: 1.75rem;
+  margin-bottom: 8px;
+  letter-spacing: 1px;
+}
+.hs-banner p {
+  font-size: 0.94rem;
+  color: #e4dac9;
+  line-height: 1.75;
+}
+
+.hs-chapter-section .chapter-body p {
+  text-indent: 2em;
+  margin-bottom: 14px;
+}
+.hs-chapter-section .chapter-body .scene-break {
+  text-align: center;
+  text-indent: 0;
+  color: var(--accent-gold);
+  letter-spacing: 6px;
+  margin: 22px 0;
+  border: none;
+  border-top: 1px dashed var(--border-subtle);
+}
+
+/* 第四章開頭閱讀音樂按鈕 */
+.reading-music-bar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 12px;
+  margin: 0 0 22px;
+  padding: 14px 18px;
+  background-color: #f3ece0;
+  border: 1px solid var(--accent-gold);
+  border-left: 4px solid var(--accent-crimson);
+  border-radius: 6px;
+}
+.reading-music-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  padding: 9px 18px;
+  background: linear-gradient(180deg, var(--accent-crimson), var(--accent-crimson-dark));
+  color: #f7f1e3;
+  border: 1px solid var(--accent-gold);
+  border-radius: 5px;
+  font-family: var(--font-sans);
+  font-size: 0.9rem;
+  font-weight: 600;
+  letter-spacing: 0.5px;
+  cursor: pointer;
+  transition: all 0.25s ease;
+  box-shadow: 0 3px 10px rgba(0,0,0,0.16);
+}
+.reading-music-btn:hover {
+  filter: brightness(1.08);
+  transform: translateY(-1px);
+}
+.reading-music-btn.playing {
+  background: linear-gradient(180deg, #3c5c3e, #274029);
+  border-color: #9ec09f;
+}
+.reading-music-hint {
+  font-size: 0.84rem;
+  color: var(--text-muted);
+}
